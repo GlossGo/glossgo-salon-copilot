@@ -604,19 +604,18 @@ Strict rules:
 
 Reply with ONLY the Turkish message, no preamble, no JSON, no explanation."""
 
-# Approximate published per-1M-token output rates on Vertex AI as of 2026 Q1.
-# Used to project relative cost; not a billing source of truth.
-# gemini-2.5-* retires (public retirement 2026-10-20); kept below for the
-# historical price reference, superseded by the gemini-3.x entries the
-# battle dashboard now calls. Gemini 3 Agent Platform pricing not yet
-# published as of this change — carried the 2.5-tier numbers forward,
-# verify against GCP billing before trusting the projected cost.
+# Published per-1M-token output rates (standard tier, ai.google.dev pricing,
+# checked 2026-09-16). Used to project relative cost; not a billing source
+# of truth. gemini-2.5-* retires (public retirement 2026-10-20); kept for
+# the historical price reference. Gemini 3.x carries introductory pricing
+# until 2026-12-31, after which the 3.7 Flash rate doubles.
 GEMINI_PRICES = {
     "gemini-2.5-pro":         {"out_per_1m": 5.00},
     "gemini-2.5-flash":       {"out_per_1m": 0.30},
     "gemini-2.5-flash-lite":  {"out_per_1m": 0.10},
-    "gemini-3.7-flash":       {"out_per_1m": 0.30},
-    "gemini-3.5-flash-lite":  {"out_per_1m": 0.10},
+    "gemini-3.7-flash":       {"out_per_1m": 3.75},  # intro price to 2026-12-31, 7.50 from 2027-01-01
+    "gemini-3.5-flash-lite":  {"out_per_1m": 2.50},
+    "gemini-3.1-flash-lite":  {"out_per_1m": 1.50},
 }
 
 
@@ -685,7 +684,7 @@ async def dashboard_battle(request: Request) -> str:
     results = await asyncio.gather(*[
         _race("gemini-3.7-flash"),
         _race("gemini-3.7-flash"),
-        _race("gemini-3.5-flash-lite"),
+        _race("gemini-3.1-flash-lite"),
     ])
 
     fastest_s = min((r.get("wall_s", 999) for r in results if r.get("ok")), default=1)
