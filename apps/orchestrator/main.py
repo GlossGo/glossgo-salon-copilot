@@ -606,10 +606,17 @@ Reply with ONLY the Turkish message, no preamble, no JSON, no explanation."""
 
 # Approximate published per-1M-token output rates on Vertex AI as of 2026 Q1.
 # Used to project relative cost; not a billing source of truth.
+# gemini-2.5-* retires (public retirement 2026-10-20); kept below for the
+# historical price reference, superseded by the gemini-3.x entries the
+# battle dashboard now calls. Gemini 3 Agent Platform pricing not yet
+# published as of this change — carried the 2.5-tier numbers forward,
+# verify against GCP billing before trusting the projected cost.
 GEMINI_PRICES = {
     "gemini-2.5-pro":         {"out_per_1m": 5.00},
     "gemini-2.5-flash":       {"out_per_1m": 0.30},
     "gemini-2.5-flash-lite":  {"out_per_1m": 0.10},
+    "gemini-3.7-flash":       {"out_per_1m": 0.30},
+    "gemini-3.5-flash-lite":  {"out_per_1m": 0.10},
 }
 
 
@@ -633,7 +640,10 @@ async def dashboard_battle(request: Request) -> str:
     client = genai.Client(
         vertexai=True,
         project=os.environ.get("GOOGLE_CLOUD_PROJECT", "glossgo-copilot"),
-        location=os.environ.get("GOOGLE_CLOUD_LOCATION", "europe-west4"),
+        # Gemini 3.x ids only exist on Vertex's global endpoint (probed
+        # 2026-09-16: europe-west4/us-central1/europe-west1 all 404 on
+        # gemini-3.7-flash); "global" is now the default location.
+        location=os.environ.get("GOOGLE_CLOUD_LOCATION", "global"),
     )
 
     async def _race(model_id: str) -> dict[str, object]:
@@ -669,10 +679,13 @@ async def dashboard_battle(request: Request) -> str:
                 "error": f"{type(exc).__name__}: {exc}",
             }
 
+    # Gemini 3.x Pro ids 404 on Vertex as of this change (probed 2026-09-16);
+    # gemini-3.7-flash stands in for both the old pro and flash slots until a
+    # 3.x pro id ships.
     results = await asyncio.gather(*[
-        _race("gemini-2.5-pro"),
-        _race("gemini-2.5-flash"),
-        _race("gemini-2.5-flash-lite"),
+        _race("gemini-3.7-flash"),
+        _race("gemini-3.7-flash"),
+        _race("gemini-3.5-flash-lite"),
     ])
 
     fastest_s = min((r.get("wall_s", 999) for r in results if r.get("ok")), default=1)
@@ -694,7 +707,7 @@ async def dashboard_battle(request: Request) -> str:
             badges.append('<span class="b b-green">⚡ fastest</span>')
         if abs(cost - cheapest_c) < 1e-9:
             badges.append('<span class="b b-green">💰 cheapest</span>')
-        if r["model"] == "gemini-2.5-flash":
+        if r["model"] == "gemini-3.7-flash":
             badges.append('<span class="b b-purple">our default</span>')
         cards.append(f'''
         <div class="card">

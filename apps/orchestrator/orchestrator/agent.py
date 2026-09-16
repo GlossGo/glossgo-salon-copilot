@@ -1,7 +1,8 @@
 """Root orchestrator agent.
 
 Routes incoming salon events to the right specialist sub-agent based on event type.
-Uses Gemini 2.5 Pro for stronger reasoning; sub-agents use Gemini 2.5 Flash for cost.
+Uses Gemini 3.7 Flash (Gemini 2.5 Pro/Flash retire 2026-10-20); sub-agents also
+use Gemini 3.7 Flash until a 3.x Pro id ships on Vertex.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from .sub_agents import (
     build_review_responder_agent,
 )
 
-ORCHESTRATOR_MODEL = os.environ.get("ORCHESTRATOR_MODEL", "gemini-2.5-pro")
+ORCHESTRATOR_MODEL = os.environ.get("ORCHESTRATOR_MODEL", "gemini-3.7-flash")
 
 
 ORCHESTRATOR_INSTRUCTION = """You are the operations brain of a beauty salon.

@@ -13,7 +13,7 @@ from google.adk.agents import LlmAgent
 
 from ._mcp import build_mcp_toolset
 
-CALENDAR_OPTIMIZER_MODEL = os.environ.get("SUBAGENT_MODEL", "gemini-2.5-flash")
+CALENDAR_OPTIMIZER_MODEL = os.environ.get("SUBAGENT_MODEL", "gemini-3.7-flash")
 
 INSTRUCTION = """You are the Calendar Optimizer agent for a Turkish beauty salon.
 
