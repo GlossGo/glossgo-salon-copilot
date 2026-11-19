@@ -1,8 +1,8 @@
 """Root orchestrator agent.
 
 Routes incoming salon events to the right specialist sub-agent based on event type.
-Uses Gemini 3.7 Flash (Gemini 2.5 Pro/Flash retire 2026-10-20); sub-agents also
-use Gemini 3.7 Flash until a 3.x Pro id ships on Vertex.
+Uses gemini-4-hydrogen (Gemini 3.6/3.7 Flash retire on Vertex on 2027-01-28);
+sub-agents use it too. Every agent pins thinking to LOW (see _thinking.py).
 """
 
 from __future__ import annotations
@@ -11,13 +11,14 @@ import os
 
 from google.adk.agents import LlmAgent
 
+from ._thinking import low_thinking_planner
 from .sub_agents import (
     build_calendar_optimizer_agent,
     build_no_show_recovery_agent,
     build_review_responder_agent,
 )
 
-ORCHESTRATOR_MODEL = os.environ.get("ORCHESTRATOR_MODEL", "gemini-3.7-flash")
+ORCHESTRATOR_MODEL = os.environ.get("ORCHESTRATOR_MODEL", "gemini-4-hydrogen")
 
 
 ORCHESTRATOR_INSTRUCTION = """You are the operations brain of a beauty salon.
@@ -45,6 +46,7 @@ def build_root_agent() -> LlmAgent:
             "to the right specialist agent."
         ),
         instruction=ORCHESTRATOR_INSTRUCTION,
+        planner=low_thinking_planner(),
         sub_agents=[
             build_no_show_recovery_agent(),
             build_review_responder_agent(),

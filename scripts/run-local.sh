@@ -21,8 +21,8 @@ export SUPABASE_URL="https://rpaaxlifkpgytiziyawq.supabase.co"
 export SUPABASE_SERVICE_ROLE_KEY="$(doppler secrets get SUPABASE_SERVICE_ROLE_KEY --project glossgo --config prd --plain)"
 export MCP_TRANSPORT=stdio
 export COPILOT_REPO_ROOT="$REPO_ROOT"
-export ORCHESTRATOR_MODEL="${ORCHESTRATOR_MODEL:-gemini-3.7-flash}"
-export SUBAGENT_MODEL="${SUBAGENT_MODEL:-gemini-3.7-flash}"
+export ORCHESTRATOR_MODEL="${ORCHESTRATOR_MODEL:-gemini-4-hydrogen}"
+export SUBAGENT_MODEL="${SUBAGENT_MODEL:-gemini-4-hydrogen}"
 export SHADOW_MODE="${SHADOW_MODE:-true}"
 export PORT="${PORT:-8080}"
 

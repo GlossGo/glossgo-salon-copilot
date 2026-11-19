@@ -11,9 +11,10 @@ import os
 
 from google.adk.agents import LlmAgent
 
+from .._thinking import low_thinking_planner
 from ._mcp import build_mcp_toolset
 
-CALENDAR_OPTIMIZER_MODEL = os.environ.get("SUBAGENT_MODEL", "gemini-3.7-flash")
+CALENDAR_OPTIMIZER_MODEL = os.environ.get("SUBAGENT_MODEL", "gemini-4-hydrogen")
 
 INSTRUCTION = """You are the Calendar Optimizer agent for a Turkish beauty salon.
 
@@ -55,6 +56,7 @@ def build_calendar_optimizer_agent() -> LlmAgent:
             "and pushes it to the owner approval queue."
         ),
         instruction=INSTRUCTION,
+        planner=low_thinking_planner(),
         tools=[
             build_mcp_toolset(
                 "data",

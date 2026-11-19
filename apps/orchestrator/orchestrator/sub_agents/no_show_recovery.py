@@ -16,9 +16,10 @@ import os
 
 from google.adk.agents import LlmAgent
 
+from .._thinking import low_thinking_planner
 from ._mcp import build_mcp_toolset
 
-NO_SHOW_RECOVERY_MODEL = os.environ.get("SUBAGENT_MODEL", "gemini-3.7-flash")
+NO_SHOW_RECOVERY_MODEL = os.environ.get("SUBAGENT_MODEL", "gemini-4-hydrogen")
 
 INSTRUCTION = """You are the No-Show Recovery agent for a Turkish beauty salon.
 
@@ -87,6 +88,7 @@ def build_no_show_recovery_agent() -> LlmAgent:
             "drafts/sends a personalized WhatsApp reminder."
         ),
         instruction=INSTRUCTION,
+        planner=low_thinking_planner(),
         tools=[
             build_mcp_toolset(
                 "data",

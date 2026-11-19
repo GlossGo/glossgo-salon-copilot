@@ -11,9 +11,10 @@ import os
 
 from google.adk.agents import LlmAgent
 
+from .._thinking import low_thinking_planner
 from ._mcp import build_mcp_toolset
 
-REVIEW_RESPONDER_MODEL = os.environ.get("SUBAGENT_MODEL", "gemini-3.7-flash")
+REVIEW_RESPONDER_MODEL = os.environ.get("SUBAGENT_MODEL", "gemini-4-hydrogen")
 
 INSTRUCTION = """You are the Review Responder agent for a Turkish beauty salon.
 
@@ -74,6 +75,7 @@ def build_review_responder_agent() -> LlmAgent:
             "pushes it to the owner's approval queue."
         ),
         instruction=INSTRUCTION,
+        planner=low_thinking_planner(),
         tools=[
             build_mcp_toolset(
                 "data",

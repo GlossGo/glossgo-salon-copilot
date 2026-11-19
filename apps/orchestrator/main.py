@@ -614,6 +614,7 @@ GEMINI_PRICES = {
     "gemini-2.5-flash":       {"out_per_1m": 0.30},
     "gemini-2.5-flash-lite":  {"out_per_1m": 0.10},
     "gemini-3.7-flash":       {"out_per_1m": 3.75},  # intro price to 2026-12-31, 7.50 from 2027-01-01
+    "gemini-4-hydrogen":      {"out_per_1m": 7.50},  # Vertex global list price, checked 2026-11-19
     "gemini-3.5-flash-lite":  {"out_per_1m": 2.50},
     "gemini-3.1-flash-lite":  {"out_per_1m": 1.50},
 }
@@ -634,14 +635,14 @@ async def dashboard_battle(request: Request) -> str:
 
     import asyncio
     from google import genai
-    from google.genai.types import GenerateContentConfig
+    from google.genai.types import GenerateContentConfig, ThinkingConfig, ThinkingLevel
 
     client = genai.Client(
         vertexai=True,
         project=os.environ.get("GOOGLE_CLOUD_PROJECT", "glossgo-copilot"),
-        # Gemini 3.x ids only exist on Vertex's global endpoint (probed
+        # Gemini 3.x/4 ids only exist on Vertex's global endpoint (probed
         # 2026-09-16: europe-west4/us-central1/europe-west1 all 404 on
-        # gemini-3.7-flash); "global" is now the default location.
+        # Gemini 3.x Flash); "global" is now the default location.
         location=os.environ.get("GOOGLE_CLOUD_LOCATION", "global"),
     )
 
@@ -653,7 +654,18 @@ async def dashboard_battle(request: Request) -> str:
                 client.models.generate_content,
                 model=model_id,
                 contents=BATTLE_PROMPT,
-                config=GenerateContentConfig(temperature=0.7, max_output_tokens=512),
+                # Thought tokens count toward max_output_tokens, so the cap is
+                # 1200 (was 512). gemini-4-hydrogen thinks at HIGH unless told
+                # otherwise and 400s on thinking_budget/MINIMAL: pin LOW.
+                config=GenerateContentConfig(
+                    temperature=0.7,
+                    max_output_tokens=1200,
+                    thinking_config=(
+                        ThinkingConfig(thinking_level=ThinkingLevel.LOW)
+                        if model_id == "gemini-4-hydrogen"
+                        else None
+                    ),
+                ),
             )
             wall_s = loop.time() - t0
             text = (resp.text or "").strip()
@@ -679,11 +691,11 @@ async def dashboard_battle(request: Request) -> str:
             }
 
     # Gemini 3.x Pro ids 404 on Vertex as of this change (probed 2026-09-16);
-    # gemini-3.7-flash stands in for both the old pro and flash slots until a
-    # 3.x pro id ships.
+    # gemini-4-hydrogen stands in for both the old pro and flash slots until a
+    # pro id ships.
     results = await asyncio.gather(*[
-        _race("gemini-3.7-flash"),
-        _race("gemini-3.7-flash"),
+        _race("gemini-4-hydrogen"),
+        _race("gemini-4-hydrogen"),
         _race("gemini-3.1-flash-lite"),
     ])
 
@@ -706,7 +718,7 @@ async def dashboard_battle(request: Request) -> str:
             badges.append('<span class="b b-green">⚡ fastest</span>')
         if abs(cost - cheapest_c) < 1e-9:
             badges.append('<span class="b b-green">💰 cheapest</span>')
-        if r["model"] == "gemini-3.7-flash":
+        if r["model"] == "gemini-4-hydrogen":
             badges.append('<span class="b b-purple">our default</span>')
         cards.append(f'''
         <div class="card">
@@ -775,7 +787,7 @@ async def dashboard_battle(request: Request) -> str:
 <p class="meta"><a href="/dashboard">← dashboard</a></p>
 <h1>Gemini model battle — same prompt, three models</h1>
 <p class="meta">All three are on Vertex AI in europe-west4. Same prompt,
-same temperature 0.7, same 512-token cap. We pick Gemini 2.5 Flash as
+same temperature 0.7, same 1200-token cap. We pick Gemini 2.5 Flash as
 the default because it is the right tradeoff for a tool-using agent that
 draws context from MCP; this page proves the call.</p>
 
