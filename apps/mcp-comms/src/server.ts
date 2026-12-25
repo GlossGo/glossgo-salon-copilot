@@ -56,7 +56,7 @@ export function buildServer(): McpServer {
           .enum(WHATSAPP_TEMPLATES)
           .describe("Server-side allowlisted BSP template name"),
         variables: z
-          .record(z.string())
+          .record(z.string(), z.string())
           .describe("Template variable substitutions"),
         business_id: z
           .string()
@@ -116,7 +116,7 @@ export function buildServer(): McpServer {
       inputSchema: {
         business_id: z.string().regex(UUID_V4, "must be a UUID"),
         channel: z.enum(["review", "campaign", "whatsapp", "other"]),
-        payload: z.record(z.unknown()),
+        payload: z.record(z.string(), z.unknown()),
       },
     },
     async ({ business_id, channel, payload }) => {
