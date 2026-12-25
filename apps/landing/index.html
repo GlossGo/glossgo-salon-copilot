@@ -40,8 +40,6 @@
   .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 14px 26px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 15px; transition: transform .1s; }
   .btn:active { transform: translateY(1px); }
-  .btn-primary { background: var(--purple); color: white; }
-  .btn-primary:hover { background: var(--purple-dark); }
   .btn-ghost { background: white; color: var(--purple-dark); border: 1px solid var(--border); }
   .btn-ghost:hover { border-color: var(--purple); color: var(--purple); }
 
@@ -78,11 +76,6 @@
   .surface-card h4 { font-size: 16px; margin-bottom: 6px; }
   .surface-card p { color: var(--gray-fg); font-size: 14px; }
 
-  .cta-section { background: var(--purple); color: white; padding: 80px 0; text-align: center; border-radius: 16px; margin: 32px 24px; }
-  .cta-section h2 { font-size: 36px; margin-bottom: 16px; color: white; }
-  .cta-section p { font-size: 17px; opacity: 0.9; margin-bottom: 32px; }
-  .cta-section .btn-primary { background: white; color: var(--purple); }
-  .cta-section .btn-primary:hover { background: #eee; }
 
   footer { padding: 40px 0 60px; color: var(--gray-fg); font-size: 14px; }
   footer .row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
@@ -96,8 +89,6 @@
     .agent-grid, .surface-grid { grid-template-columns: 1fr; }
     section { padding: 48px 0; }
     h2.section-title { font-size: 26px; }
-    .cta-section { margin: 24px 12px; padding: 56px 24px; }
-    .cta-section h2 { font-size: 26px; }
   }
 </style>
 </head>
@@ -123,7 +114,6 @@
     <h1>The salon owner sleeps.<br>The agents work.</h1>
     <p class="lead">An autonomous multi-agent system that drafts WhatsApp messages to recover cancelled bookings, responds to Google reviews in Turkish, and proposes off-peak promotions — all while the owner is busy with a customer in the chair.</p>
     <div class="cta-row">
-      <a href="https://copilot-orchestrator-kpaxfhhqdq-ez.a.run.app/dashboard/login" class="btn btn-primary">Try the live dashboard →</a>
       <a href="https://github.com/GlossGo/glossgo-salon-copilot" class="btn btn-ghost">View source on GitHub</a>
     </div>
     <figure style="margin-top:48px;">
@@ -265,14 +255,6 @@
     </div>
   </div>
 </section>
-
-<div class="container">
-  <div class="cta-section">
-    <h2>Try the live dashboard</h2>
-    <p>Click "Trigger demo" once you're in. All three agents will run in parallel — about 22 s wall clock.</p>
-    <a href="https://copilot-orchestrator-kpaxfhhqdq-ez.a.run.app/dashboard/login" class="btn btn-primary">Open the dashboard →</a>
-  </div>
-</div>
 
 <footer>
   <div class="container">
